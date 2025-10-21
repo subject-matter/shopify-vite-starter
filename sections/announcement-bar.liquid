@@ -1,0 +1,68 @@
+<div class="announcement-bar relative isolate flex items-center gap-x-6 overflow-hidden  px-6 py-2.5 sm:px-3.5 sm:before:flex-1"
+style="background-color: {{section.settings.background_color}}">
+  
+  <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+    <p class="text-sm leading-6 "
+    style="color: {{section.settings.text_color}}">
+        {{ section.settings.text }}
+    </p>
+    <a href="{{section.settings.link}}" class="flex-none rounded-full bg-white px-3.5 py-1 text-sm font-semibold text-black shadow-sm hover:bg-gray-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900">{{section.settings.link_text}}<span aria-hidden="true">&rarr;</span></a>
+  </div>
+  <div class="flex flex-1 justify-end">
+    <button type="button" class="hide-bar -m-3 p-3 focus-visible:outline-offset-[-4px]">
+      <span class="sr-only">Dismiss</span>
+      <svg class="h-5 w-5 text-white" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
+      </svg>
+    </button>
+  </div>
+</div>
+
+<script>
+document.querySelector('.hide-bar').addEventListener('click', function() {
+  document.querySelector('.announcement-bar').style.display = 'none';
+});
+
+</script>
+
+{% schema %}
+    {
+      "name": "Announcement Bar",
+      "settings": [
+        {
+            "type": "color",
+            "id": "background_color",
+            "label": "Background color"
+        },
+        {  
+            "type": "color",
+            "id": "text_color",
+            "label": "Text color"
+        },
+        {
+            "type": "text",
+            "id": "text",
+            "label": "Text",
+            "default": "Free shipping on all orders over $50"
+        },
+        {
+            "type": "url",
+            "id": "link",
+            "label": "Link"
+        },
+        {
+            "type": "text",
+            "id": "link_text",
+            "label": "Link text",
+            "default": "Shop now"
+        }
+      ],
+      "presets": [
+        {
+          "name": "Announcement Bar",
+          "settings": {}
+        }
+      ]
+  
+    }
+  {% endschema %}

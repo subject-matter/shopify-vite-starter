@@ -1,0 +1,18 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "settings": {
+      }
+    },
+    "product_feature_9D3Fh4": {
+      "type": "product-feature",
+      "settings": {
+      }
+    }
+  },
+  "order": [
+    "main",
+    "product_feature_9D3Fh4"
+  ]
+}

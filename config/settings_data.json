@@ -1,0 +1,22 @@
+{
+  "current": {
+    "sections": {
+      "announcement-bar": {
+        "type": "announcement-bar",
+        "settings": {
+          "background_color": "#000000",
+          "text_color": "#ffffff",
+          "text": "Announcement Bar Text",
+          "link": ""
+        }
+      }
+    },
+    "content_for_index": [
+
+    ]
+  },
+  "presets": {
+    "Default": {
+    }
+  }
+}

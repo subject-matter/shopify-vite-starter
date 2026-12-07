@@ -56,6 +56,34 @@ code. Restart `pnpm dev` after a build.
 └── templates/
 ```
 
+## Brand typefaces
+
+The mechanism is here; the fonts are not. Per project:
+
+1. Put the licensed `.otf` / `.ttf` sources in `fonts-src/`.
+2. Run `./scripts/build-fonts.sh`. It subsets each face to WOFF2 in `public/`,
+   keeping Latin, Latin Extended-A and -B, punctuation, currency and ligatures.
+   On one project this took 832 KB of full WOFF2 down to 316 KB, ~23 KB a face.
+   **Keep Latin Extended-A** — it carries the Māori macrons.
+3. Write the `@font-face` rules in a Liquid snippet, not in `theme.css`. Only
+   Liquid's `asset_url` resolves a Shopify CDN URL; a `url()` in the bundle
+   points at the wrong origin.
+4. Render that snippet from `layout/theme.liquid`, in `<head>`, above the
+   stylesheet. Preload only the one or two faces the first screen needs.
+5. Set `--font-sans` and `--font-mono` in `frontend/styles/tokens.css`.
+   Overriding those two names means every existing `font-sans` and `font-mono`
+   class picks up the brand faces with no markup change.
+
+**Read every weight from the source file's own OS/2 table, never from its
+filename.** Family naming lies: a face called "Roman" is usually 400 while
+"Book" is a separate lighter weight, and a family may ship italics at only some
+weights. Declaring a weight wrongly gives you a browser-synthesised face that
+looks close but is not the font.
+
+`public/` must stay flat. Vite copies a subfolder as `assets/<folder>/` and
+Shopify rejects every nested file. `vite.config.ts` sets `publicDir` explicitly
+because `vite-plugin-shopify` disables it by default.
+
 ## Design tokens
 
 Tailwind 4 has no `tailwind.config.js`. Tokens live in

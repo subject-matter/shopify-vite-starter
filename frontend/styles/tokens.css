@@ -45,12 +45,24 @@
 @theme {
   /* -----------------------------------------------------------------------
      TYPOGRAPHY
-     Add the real families here. Load the webfonts separately: put the files
-     in `public/` and the @font-face rules in snippets/css-variables.liquid,
-     so Shopify serves them from its CDN.
+
+     Override --font-sans and --font-mono rather than adding new names, so
+     every existing `font-sans` and `font-mono` class in the theme picks the
+     brand faces up with no markup change.
+
+     Put the WOFF2 files in public/ (flat) and the @font-face rules in a
+     Liquid snippet, because only `asset_url` resolves a Shopify CDN URL.
+     scripts/build-fonts.sh subsets whatever sits in fonts-src/.
+
+     Read each weight from the source file's OS/2 table, never from its
+     filename. Family naming lies: a face called "Roman" is usually 400 while
+     "Book" is a separate lighter weight, and a family may ship italics at
+     only some weights.
      ----------------------------------------------------------------------- */
-  /* --font-display: 'Replace Me', serif; */
-  /* --font-body: 'Replace Me', sans-serif; */
+  /* --font-sans: 'Replace Me', ui-sans-serif, system-ui, sans-serif; */
+  /* --font-mono: 'Replace Me', ui-monospace, monospace; */
+  /* --font-body: var(--font-sans); */
+  /* --font-display: var(--font-sans); */
 
   /* -----------------------------------------------------------------------
      LAYOUT

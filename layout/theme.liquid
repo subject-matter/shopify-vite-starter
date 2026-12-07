@@ -16,8 +16,16 @@
       <meta name="description" content="{{ page_description | escape }}">
     {% endif %}
 
+    {% # MARK:- Brand webfaces go here, ahead of the stylesheet. %}
+    {% # MARK:- Put the WOFF2 files in public/ and the @font-face rules in a %}
+    {% # MARK:- snippet, because only asset_url resolves a Shopify CDN URL. %}
+    {% # MARK:- Preload only the faces the first screen needs; preloading more %}
+    {% # MARK:- competes with the CSS for bandwidth and delays first paint. %}
+    {% # MARK:- scripts/build-fonts.sh subsets them. See the README. %}
 
-
+    {% # MARK:- The stylesheet belongs in <head>. Loaded at the bottom of %}
+    {% # MARK:- <body> every page paints unstyled and then reflows. %}
+    {% render 'vite-tag' with 'theme.css' %}
 
     {{ content_for_header }}
 
@@ -51,8 +59,9 @@
     </footer>
 
     {% render 'development-screen-indicator' %}
+
+    {% # MARK:- The bundle is a module script, so it defers either way. %}
     {% render 'vite-tag' with 'theme.js' %}
-    {% render 'vite-tag' with 'theme.css' %}
 
 
     <script>

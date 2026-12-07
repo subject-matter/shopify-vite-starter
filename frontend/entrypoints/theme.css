@@ -28,7 +28,15 @@
   html {
     text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
-    font-variant-ligatures: none;
+
+    /* MARK:- The starter set font-variant-ligatures: none, which kills the
+       fi/fl ligatures the subset deliberately keeps. Brand faces ship their
+       kerning and ligatures for a reason, so let them run. */
+    font-variant-ligatures: normal;
+
+    /* MARK:- Body copy is the brand face by default, not by class.
+       --font-body falls back to --font-sans, which Tailwind always defines. */
+    font-family: var(--font-body, var(--font-sans));
   }
 
   details > summary {

@@ -65,6 +65,40 @@
   /* --font-display: var(--font-sans); */
 
   /* -----------------------------------------------------------------------
+     TYPE SCALE
+
+     Name the tokens after the design's own typestyles, not after t-shirt
+     sizes. `--text-h2` matches a conversation about the design; `--text-xl`
+     does not, and the mapping has to be remembered every time.
+
+     Tailwind 4 reads three paired modifiers off each size token, so one
+     `text-h2` class sets all four values:
+
+       --text-h2: 2rem;
+       --text-h2--line-height: 1;
+       --text-h2--letter-spacing: -0.01em;
+       --text-h2--font-weight: 400;
+
+     Write tracking in `em`, never `px`. A Figma value of -1% means one
+     percent of the size, so in `em` it stays right at every size.
+
+     A `--text-*` token cannot carry a font family. When one style in the
+     scale uses a different face — a mono eyebrow among sans headings — bind
+     family and tokens together in a `type-*` utility in theme.css and use
+     that class. Put a `text-transform` there too, so the markup keeps the
+     real sentence for screen readers, translation and search.
+
+     Treat a mobile style as its own token when the design gives it one. It
+     usually changes weight as well as size, so it is not a scale of the
+     desktop style, and the pairing belongs at the call site:
+       class="type-h1-mobile md:type-h1"
+
+     These tokens sit in a plain `@theme`, which prunes anything no class
+     reaches. If you read one straight from hand-written CSS or a Liquid
+     `{% style %}` block, move the block to `@theme static`.
+     ----------------------------------------------------------------------- */
+
+  /* -----------------------------------------------------------------------
      LAYOUT
      `--spacing-gutter` is the page edge inset. theme.css feeds it to the
      `container` utility, so change it in one place.

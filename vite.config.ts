@@ -9,6 +9,11 @@ export default defineConfig({
   //
   // Keep public/ FLAT. Vite copies a subfolder as assets/<folder>/ and Shopify
   // rejects every nested file in a theme upload.
+  //
+  // The folder is absent until a project adds fonts, and Vite is content with
+  // that. scripts/build-fonts.sh creates it. Do not commit a placeholder file
+  // to hold the folder: the build copies it into assets/ and the drift gate
+  // then fails on an untracked file. Commit public/ and assets/ together.
   publicDir: 'public',
 
   build: {

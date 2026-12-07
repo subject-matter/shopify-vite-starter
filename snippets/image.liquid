@@ -1,44 +1,58 @@
-{% comment %}theme-check-disable ImgLazyLoading, RemoteAsset{% endcomment %}
 {% comment %}
-  Renders an image tag with all necessary attributes.
+  Renders a responsive image from a Shopify image setting.
+
+  Supplied media always comes from a setting. There is no remote URL and no
+  fallback artwork selector: an empty setting renders a Shopify placeholder,
+  which carries its own width and height.
 
   Accepts:
-    - image: {object} Image object (optional)
-    - class: {string} Extra classes (optional)
-    - lazyload: {boolean} Lazyload the image (optional) (default: false)
-    - alt: {string} Custom image ALT (optional) (default: image.alt)
-    - placeholder: {string} Placeholder name when image is empty (optional) (default: 'hero-apparel-1')
+    - image: {object} Image object. Empty renders the placeholder.
+    - class: {string} Classes for the <img>. Replaces the defaults.
+    - wrapper_class: {string} Classes for the <picture>.
+    - alt: {string} Override. Defaults to the image's own alt text from Shopify.
+      Pass '' for a decorative image whose container already names it.
+    - lazyload: {boolean} (default: false)
+    - placeholder: {string} Shopify placeholder name (default: 'hero-apparel-1')
 
   Usage:
-    {% render 'image' with product.featured_image %}
+    {% render 'image', image: section.settings.image, class: 'h-full w-full object-cover' %}
 {% endcomment %}
 
 {% liquid
-  assign class = 'aspect-auto h-auto w-full object-cover rounded-sm ' | append: class
-  assign alt = alt | default: image.alt | escape
+  assign img_class = class | default: 'h-auto w-full object-cover'
+  assign pic_class = wrapper_class | default: ''
+
+  assign has_alt_override = false
+  if alt
+    assign has_alt_override = true
+  endif
+
+  if has_alt_override
+    assign img_alt = alt | escape
+  else
+    assign img_alt = image.alt | escape
+  endif
 
   assign lazyload = lazyload | default: false
-
-  assign priority = 'auto'
-  assign decoding = 'auto'
-
   if lazyload
     assign loading = 'lazy'
     assign decoding = 'async'
+    assign priority = 'low'
   else
     assign loading = 'eager'
+    assign decoding = 'auto'
     assign priority = 'high'
   endif
 %}
 
-<picture class="{{ class }}">
-  {% if image and image != blank %}
+<picture class="{{ pic_class }}">
+  {% if image != blank %}
     {{
       image
       | image_url: width: image.width
       | image_tag:
-        alt: alt,
-        class: class,
+        alt: img_alt,
+        class: img_class,
         widths: '100,200,300,400,500,600,700,800,1000,1200,1400,1600,1800,2000',
         loading: loading,
         fetchpriority: priority,
@@ -49,12 +63,11 @@
       assign placeholder = placeholder | default: 'hero-apparel-1'
       assign placeholder_image = placeholder | placeholder_svg_tag | base64_encode | prepend: 'data:image/svg+xml;base64,'
     %}
-
     <img
       role="presentation"
-      class="{{ class }}"
+      alt=""
+      class="{{ img_class }}"
       src="{{ placeholder_image }}"
-      alt="{{ placeholder }}"
       width="800"
       height="800"
       loading="{{ loading }}"

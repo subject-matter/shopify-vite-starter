@@ -126,11 +126,15 @@ Before the first release PR appears, enable **Allow GitHub Actions to create
 and approve pull requests** in the repository or organisation Actions settings.
 Without it the job fails with a 403.
 
-## Known starter debt
+## Starter debt
 
-The demo sections come from the TailwindUI ecommerce kit and hold hardcoded
-`tailwindui.com` images. `.theme-check.yml` suppresses `ImgWidthAndHeight` on
-those nine files, because a remote image has no intrinsic dimensions to
-declare. The matching `RemoteAsset` warnings stay visible on purpose: they are
-the list of art to replace with Shopify image settings. Clear that list before
-a project launches.
+None outstanding. The demo sections came from the TailwindUI ecommerce kit and
+originally held 27 hardcoded `tailwindui.com` images, hardcoded shipping and
+warranty claims, dead `@tailwindcss/aspect-ratio` classes and 81 HTML
+comments. All of it is replaced: media comes from image settings, claims come
+from settings with no defaults, and Theme Check runs with nothing suppressed.
+
+One warning stands on purpose. `snippets/quick-view.liquid` has no opener, so
+Theme Check reports `OrphanedSnippet`. That is accurate — it is a pattern to
+build on. Its comment says to wire it to a native `<dialog>` with
+`showModal()`.

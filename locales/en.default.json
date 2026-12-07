@@ -16,5 +16,24 @@
       "copy_code_success": "Code copied successfully",
       "print_gift_card": "Print"
     }
+  },
+  "products": {
+    "price": {
+      "regular_price": "Regular price",
+      "sale_price": "Sale price"
+    }
+  },
+  "collections": {
+    "general": {
+      "no_matches": "No products found."
+    },
+    "sorting": {
+      "title": "Sort"
+    }
+  },
+  "general": {
+    "pagination": {
+      "label": "Pagination"
+    }
   }
 }

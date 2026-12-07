@@ -1,35 +1,14 @@
 # Theme Check runs through the Shopify CLI, not the archived
 # shopify/theme-check-action. See .github/workflows/theme-check.yml.
+#
+# Every check is on and nothing is suppressed. The ImgWidthAndHeight block
+# that used to sit here is gone: no section holds a remote image any more.
+# Supplied media comes from an image setting rendered through
+# snippets/image.liquid, which emits width and height for both the real image
+# and the Shopify placeholder. Do not add a suppression back to turn CI green.
 root: '.'
 extends: 'theme-check:recommended'
 
 ignore:
   - node_modules/**
   - frontend/**
-
-# Starter demo art only.
-#
-# These files carry the TailwindUI ecommerce kit's hardcoded
-# tailwindui.com images. ImgWidthAndHeight cannot be satisfied on them: the
-# images are remote, so there are no intrinsic dimensions to declare, and
-# guessed values would distort the layout.
-#
-# This suppresses that ONE check on those files. Every other check stays
-# active on them. The matching RemoteAsset warnings stay on too, and they are
-# the to-do list for this work.
-#
-# On a project, delete a line as its section is rebuilt with a Shopify image
-# setting rendered through snippets/image.liquid. This block must reach zero
-# lines before that project launches.
-ImgWidthAndHeight:
-  enabled: true
-  ignore:
-    - sections/collection-split-images.liquid
-    - sections/header.liquid
-    - sections/main-collection.liquid
-    - sections/product-feature.liquid
-    - sections/promo-full-width-background.liquid
-    - sections/sales-incentives.liquid
-    - sections/side-cart.liquid
-    - sections/three-column.liquid
-    - snippets/quick-view.liquid

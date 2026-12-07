@@ -1,11 +1,56 @@
+{% liquid
+  assign heading = section.settings.heading
+  assign body = section.settings.body
+  assign link_label = section.settings.link_label
+  assign link_url = section.settings.link_url
+%}
+
 <div class="relative bg-gray-800 px-6 py-32 sm:px-12 sm:py-40 lg:px-16">
   <div class="absolute inset-0 overflow-hidden">
-    <img src="https://tailwindui.com/img/ecommerce-images/home-page-03-feature-section-full-width.jpg" alt="" class="h-full w-full object-cover object-center">
+    {% render 'image',
+      image: section.settings.image,
+      alt: '',
+      wrapper_class: 'block h-full w-full',
+      class: 'h-full w-full object-cover object-center'
+    %}
   </div>
-  <div aria-hidden="true" class="absolute inset-0 bg-gray-900 bg-opacity-50"></div>
+
+  <div aria-hidden="true" class="absolute inset-0 bg-gray-900/50"></div>
+
   <div class="relative mx-auto flex max-w-3xl flex-col items-center text-center">
-    <h2 class="text-3xl font-bold tracking-tight text-white sm:text-4xl">Long-term thinking</h2>
-    <p class="mt-3 text-xl text-white">We're committed to responsible, sustainable, and ethical manufacturing. Our small-scale approach allows us to focus on quality and reduce our impact. We're doing our best to delay the inevitable heat-death of the universe.</p>
-    <a href="#" class="mt-8 block w-full rounded-md border border-transparent bg-white px-8 py-3 text-base font-medium text-gray-900 hover:bg-gray-100 sm:w-auto">Read our story</a>
+    {% if heading != blank %}
+      <h2 class="text-3xl font-bold tracking-tight text-white sm:text-4xl">{{ heading }}</h2>
+    {% endif %}
+
+    {% if body != blank %}
+      <p class="mt-3 text-xl text-white">{{ body }}</p>
+    {% endif %}
+
+    {% if link_label != blank and link_url != blank %}
+      <a
+        href="{{ link_url }}"
+        class="mt-8 block w-full rounded-md border border-transparent bg-white px-8 py-3 text-base font-medium text-gray-900 hover:bg-gray-100 sm:w-auto">
+        {{ link_label }}
+      </a>
+    {% endif %}
   </div>
 </div>
+
+{% schema %}
+{
+  "name": "Promo banner",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Background image",
+      "info": "Decorative. The heading names the banner, so no alt text is needed."
+    },
+    { "type": "text", "id": "heading", "label": "Heading" },
+    { "type": "textarea", "id": "body", "label": "Body" },
+    { "type": "text", "id": "link_label", "label": "Link label" },
+    { "type": "url", "id": "link_url", "label": "Link" }
+  ],
+  "presets": [{ "name": "Promo banner" }]
+}
+{% endschema %}

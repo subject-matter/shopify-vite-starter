@@ -20,9 +20,8 @@
 
     <meta name="description" content="{{ 'gift_cards.issued.subtext' | t }}">
 
-    {% render 'typography' %}
-
-    {{ 'styles.css' | asset_url | stylesheet_tag }}
+    {% # MARK:- The gift card uses layout none, so it loads the bundle itself %}
+    {% render 'vite-tag' with 'theme.css' %}
 
     {{ content_for_header }}
   </head>

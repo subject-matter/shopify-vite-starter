@@ -2,7 +2,6 @@
 
 # Dependencies
 node_modules
-pnpm-lock.yaml
 package-lock.json
 yarn.lock
 bun.lockb
@@ -11,6 +10,8 @@ bun.lockb
 .idea
 dist
 .vscode
+
+assets/.vite
 
 # Misc
 .DS_Store

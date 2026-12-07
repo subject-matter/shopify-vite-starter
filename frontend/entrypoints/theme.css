@@ -1,12 +1,42 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* source(none) turns OFF Tailwind's automatic source detection.
+   It is required here, not a preference. Auto-detection scans the whole
+   project, which includes assets/ — and assets/ holds the committed JS
+   bundle. Tailwind then reads Swiper's strings out of its own build output
+   and emits phantom utilities (.resize, .backface-hidden), so the CSS
+   depends on the JS bundle and a second build differs from the first.
+   Every real source is listed explicitly below. */
+@import 'tailwindcss' source(none);
+
+/* Project tokens. Edit ../styles/tokens.css, not this file. */
+@import '../styles/tokens.css';
+
+/* The only sources. Add a line when you add a folder that holds classes. */
+@source '../../layout/**/*.liquid';
+@source '../../sections/**/*.liquid';
+@source '../../snippets/**/*.liquid';
+@source '../../templates/**/*.{liquid,json}';
+@source '../../frontend/**/*.{js,ts}';
+
+/* MARK:- Tailwind 3 parity: the v3 container padding option is gone in v4.
+   The inset comes from --spacing-gutter in tokens.css. */
+@utility container {
+  width: 100%;
+  padding-inline: var(--spacing-gutter);
+}
 
 @layer base {
   html {
     text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
-    font-variant-ligatures: none;
+
+    /* MARK:- The starter set font-variant-ligatures: none, which kills the
+       fi/fl ligatures the subset deliberately keeps. Brand faces ship their
+       kerning and ligatures for a reason, so let them run. */
+    font-variant-ligatures: normal;
+
+    /* MARK:- Body copy is the brand face by default, not by class.
+       --font-body falls back to --font-sans, which Tailwind always defines. */
+    font-family: var(--font-body, var(--font-sans));
   }
 
   details > summary {
@@ -15,5 +45,54 @@
 
   details summary::-webkit-details-marker {
     @apply hidden;
+  }
+}
+
+/* MARK:- Accessibility baseline.
+   Keyboard affordance is infrastructure, not per-section polish. Never add
+   `outline-none` without a `focus-visible:` replacement on the same element. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  /* WCAG 2.4.11 Focus Not Obscured. Set --spacing-header-offset to the sticky
+     header height in tokens.css and focused controls scroll clear of it.
+     Do this with scroll-margin, never with scripted scrolling. */
+  :where(a, button, input, select, textarea, summary, [tabindex]) {
+    scroll-margin-top: var(--spacing-header-offset);
+  }
+}
+
+/* MARK:- Skip link. Off screen until focused, then pinned top-left. */
+@utility skip-link {
+  position: absolute;
+  left: 0.5rem;
+  top: 0.5rem;
+  z-index: 100;
+  translate: 0 -200%;
+  padding: 0.5rem 1rem;
+  background: canvas;
+  color: canvastext;
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+
+  /* :focus, not :focus-visible. A skip link must appear for any focus,
+     including a programmatic one from assistive technology. */
+  &:focus {
+    translate: 0 0;
+  }
+}
+
+/* MARK:- Global motion guard. Baseline requires this on anything animated. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

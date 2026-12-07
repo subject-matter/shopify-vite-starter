@@ -1,0 +1,154 @@
+/* =========================================================================
+   DESIGN TOKENS — the one file to edit per project.
+   =========================================================================
+
+   This replaces the Tailwind 3 `theme.extend` block in tailwind.config.js.
+   Tailwind 4 reads tokens from CSS, so they live here.
+
+   HOW IT WORKS
+   Every token below becomes a real CSS custom property on :root, and every
+   Tailwind utility compiles to var(--token). Set `--color-brand` here and
+   `bg-brand`, `text-brand`, `border-brand` and `ring-brand` all exist.
+
+   Verified in the built bundle:
+     .bg-primary  { background-color: var(--color-primary) }
+     .p-gutter    { padding: var(--spacing-gutter) }
+
+   Because utilities point at variables rather than baked values, a later
+   :root rule overrides them — so a Liquid snippet rendered after the bundle
+   can feed any of these from a theme setting, and every utility follows.
+   That gives you merchant-editable design tokens without a second system.
+
+   NAMING
+   The prefix decides which utilities appear. Keep it.
+     --color-*     bg-, text-, border-, ring-, fill-, stroke-, divide-
+     --font-*      font-
+     --text-*      text-  (size)
+     --spacing-*   p-, m-, gap-, w-, h-, inset-, space-
+     --radius-*    rounded-
+     --breakpoint-*  sm:, md:, lg: …  (also drives container max-widths)
+     --shadow-*    shadow-
+     --ease-*      ease-
+     --animate-*   animate-
+
+   `--color-brand: …` gives `bg-brand`. `--brand-color: …` gives nothing.
+
+   REPLACING THE DEFAULTS
+   `@theme` extends Tailwind's defaults. To drop a whole default scale and
+   start clean, use an `initial` reset, for example:
+     --color-*: initial;
+   Do that only once the palette below is real. The demo sections still use
+   Tailwind's gray-* and indigo-* classes, so clearing the defaults before
+   you replace them strips the demo styling.
+   ========================================================================= */
+
+@theme {
+  /* -----------------------------------------------------------------------
+     TYPOGRAPHY
+
+     Override --font-sans and --font-mono rather than adding new names, so
+     every existing `font-sans` and `font-mono` class in the theme picks the
+     brand faces up with no markup change.
+
+     Put the WOFF2 files in public/ (flat) and the @font-face rules in a
+     Liquid snippet, because only `asset_url` resolves a Shopify CDN URL.
+     scripts/build-fonts.sh subsets whatever sits in fonts-src/.
+
+     Read each weight from the source file's OS/2 table, never from its
+     filename. Family naming lies: a face called "Roman" is usually 400 while
+     "Book" is a separate lighter weight, and a family may ship italics at
+     only some weights.
+     ----------------------------------------------------------------------- */
+  /* --font-sans: 'Replace Me', ui-sans-serif, system-ui, sans-serif; */
+  /* --font-mono: 'Replace Me', ui-monospace, monospace; */
+  /* --font-body: var(--font-sans); */
+  /* --font-display: var(--font-sans); */
+
+  /* -----------------------------------------------------------------------
+     TYPE SCALE
+
+     Name the tokens after the design's own typestyles, not after t-shirt
+     sizes. `--text-h2` matches a conversation about the design; `--text-xl`
+     does not, and the mapping has to be remembered every time.
+
+     Tailwind 4 reads three paired modifiers off each size token, so one
+     `text-h2` class sets all four values:
+
+       --text-h2: 2rem;
+       --text-h2--line-height: 1;
+       --text-h2--letter-spacing: -0.01em;
+       --text-h2--font-weight: 400;
+
+     Write tracking in `em`, never `px`. A Figma value of -1% means one
+     percent of the size, so in `em` it stays right at every size.
+
+     A `--text-*` token cannot carry a font family. When one style in the
+     scale uses a different face — a mono eyebrow among sans headings — bind
+     family and tokens together in a `type-*` utility in theme.css and use
+     that class. Put a `text-transform` there too, so the markup keeps the
+     real sentence for screen readers, translation and search.
+
+     Treat a mobile style as its own token when the design gives it one. It
+     usually changes weight as well as size, so it is not a scale of the
+     desktop style, and the pairing belongs at the call site:
+       class="type-h1-mobile md:type-h1"
+
+     These tokens sit in a plain `@theme`, which prunes anything no class
+     reaches. If you read one straight from hand-written CSS or a Liquid
+     `{% style %}` block, move the block to `@theme static`.
+     ----------------------------------------------------------------------- */
+
+  /* -----------------------------------------------------------------------
+     LAYOUT
+     `--spacing-gutter` is the page edge inset. theme.css feeds it to the
+     `container` utility, so change it in one place.
+     ----------------------------------------------------------------------- */
+  --spacing-gutter: 2rem;
+
+  /* WCAG 2.4.11. The height of any sticky header, so a focused control
+     scrolls clear of it. Leave at 0 while no header is sticky. */
+  --spacing-header-offset: 0rem;
+
+  /* -----------------------------------------------------------------------
+     BREAKPOINTS
+     These are Tailwind's defaults, written out on purpose. Breakpoints are
+     per-theme, and mixing 767/768/1024 in from habit is a bug. Set the real
+     values from the Figma frames and treat this as the only source.
+     ----------------------------------------------------------------------- */
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+  --breakpoint-2xl: 96rem;
+}
+
+/* -------------------------------------------------------------------------
+   ALWAYS-EMITTED TOKENS
+   `@theme static` emits these whatever uses them. A plain `@theme` prunes an
+   unused token, and these are meant to be read straight out of hand-written
+   CSS and Liquid `{% style %}` blocks, not only through an `ease-*` class.
+   Anything using them still needs a prefers-reduced-motion guard; theme.css
+   carries the global one.
+   ------------------------------------------------------------------------- */
+@theme static {
+  /* BRAND COLOUR
+     PLACEHOLDER VALUES. Replace them first on a new project.
+     Keep them loud, so anything unstyled is obvious on screen.
+
+     These are static so they are always in the bundle, even before a class
+     uses them. That makes them safe to read from a Liquid `{% style %}`
+     block and safe for a theme setting to override at runtime. */
+  --color-primary: #ff00ff;
+  --color-secondary: #00ff00;
+
+  /* The keyboard focus ring. Keep it contrasting against every surface it
+     can land on. A ring the same colour as the control it sits on is
+     invisible while :focus-visible still matches, which is the hardest
+     focus bug to spot. */
+  --color-focus: #0b57d0;
+
+  /* MOTION */
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-entrance: cubic-bezier(0, 0, 0.2, 1);
+}

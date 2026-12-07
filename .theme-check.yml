@@ -1,0 +1,14 @@
+# Theme Check runs through the Shopify CLI, not the archived
+# shopify/theme-check-action. See .github/workflows/theme-check.yml.
+#
+# Every check is on and nothing is suppressed. The ImgWidthAndHeight block
+# that used to sit here is gone: no section holds a remote image any more.
+# Supplied media comes from an image setting rendered through
+# snippets/image.liquid, which emits width and height for both the real image
+# and the Shopify placeholder. Do not add a suppression back to turn CI green.
+root: '.'
+extends: 'theme-check:recommended'
+
+ignore:
+  - node_modules/**
+  - frontend/**

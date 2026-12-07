@@ -1,0 +1,7 @@
+Licensed font sources (.otf / .ttf) go here. They are never uploaded: Shopify
+only reads assets, config, layout, locales, sections, snippets and templates.
+
+Run ./scripts/build-fonts.sh to subset them into public/ as WOFF2.
+
+Check the licence before committing a commercial family. Self-hosting a
+webfont needs a web licence, and a foundry usually tiers it by pageviews.

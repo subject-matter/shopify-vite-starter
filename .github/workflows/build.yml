@@ -1,0 +1,58 @@
+name: Build
+
+# Shopify does not run the build. A GitHub-connected theme is uploaded as it
+# sits in the branch, so assets/theme-*.{css,js} and snippets/vite-tag.liquid
+# must be committed and must match a clean build of the committed source.
+#
+# This job verifies that. It pushes nothing.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Verify the committed bundle
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm run build
+
+      # A build taken while `pnpm dev` runs rewrites the snippet to localhost
+      # URLs. Uploaded live, that takes the storefront's CSS and JS down.
+      - name: Reject a dev-server vite-tag
+        run: |
+          if grep -qE 'localhost|127\.0\.0\.1' snippets/vite-tag.liquid; then
+            echo "::error file=snippets/vite-tag.liquid::vite-tag points at a dev server. Stop pnpm dev, run pnpm build, commit again."
+            exit 1
+          fi
+
+      # vite.config.ts sets emptyOutDir: false, so a stale hashed asset is
+      # untracked drift rather than a deletion. Catch both.
+      - name: Report drift
+        run: |
+          drift=$(git status --porcelain -- assets snippets/vite-tag.liquid)
+          if [ -z "$drift" ]; then
+            echo "The committed bundle matches a clean build."
+            exit 0
+          fi
+          echo "::error::The committed bundle does not match a clean build."
+          echo "$drift"
+          echo
+          echo "Run pnpm build, delete any stale assets/theme-*.css or .js, and commit the result."
+          exit 1

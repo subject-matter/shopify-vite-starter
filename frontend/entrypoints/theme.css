@@ -1,10 +1,16 @@
-@import 'tailwindcss';
+/* source(none) turns OFF Tailwind's automatic source detection.
+   It is required here, not a preference. Auto-detection scans the whole
+   project, which includes assets/ — and assets/ holds the committed JS
+   bundle. Tailwind then reads Swiper's strings out of its own build output
+   and emits phantom utilities (.resize, .backface-hidden), so the CSS
+   depends on the JS bundle and a second build differs from the first.
+   Every real source is listed explicitly below. */
+@import 'tailwindcss' source(none);
 
 /* Project tokens. Edit ../styles/tokens.css, not this file. */
 @import '../styles/tokens.css';
 
-/* Tailwind 4 auto-detects sources, but it starts from this file's folder.
-   Point it at the Liquid and JSON that carry the class names. */
+/* The only sources. Add a line when you add a folder that holds classes. */
 @source '../../layout/**/*.liquid';
 @source '../../sections/**/*.liquid';
 @source '../../snippets/**/*.liquid';

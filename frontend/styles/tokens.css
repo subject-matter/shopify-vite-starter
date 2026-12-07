@@ -59,6 +59,10 @@
      ----------------------------------------------------------------------- */
   --spacing-gutter: 2rem;
 
+  /* WCAG 2.4.11. The height of any sticky header, so a focused control
+     scrolls clear of it. Leave at 0 while no header is sticky. */
+  --spacing-header-offset: 0rem;
+
   /* -----------------------------------------------------------------------
      BREAKPOINTS
      These are Tailwind's defaults, written out on purpose. Breakpoints are
@@ -90,6 +94,12 @@
      block and safe for a theme setting to override at runtime. */
   --color-primary: #ff00ff;
   --color-secondary: #00ff00;
+
+  /* The keyboard focus ring. Keep it contrasting against every surface it
+     can land on. A ring the same colour as the control it sits on is
+     invisible while :focus-visible still matches, which is the hardest
+     focus bug to spot. */
+  --color-focus: #0b57d0;
 
   /* MOTION */
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);

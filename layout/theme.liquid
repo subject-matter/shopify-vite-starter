@@ -35,9 +35,13 @@
       </a>
     </header> {% endcomment %}
 
+    {% # MARK:- Skip link. First focusable element on the page (WCAG 2.4.1). %}
+    <a href="#MainContent" class="skip-link">{{ 'accessibility.skip_to_content' | t }}</a>
+
+    {% # MARK:- No outline-none here. This is the skip target, so its focus cue is the only confirmation the skip worked. %}
     <main
       id="MainContent"
-      class="flex flex-col outline-none"
+      class="flex flex-col"
       tabindex="-1">
       {{ content_for_layout }}
     </main>

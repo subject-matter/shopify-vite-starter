@@ -40,6 +40,43 @@
   }
 }
 
+/* MARK:- Accessibility baseline.
+   Keyboard affordance is infrastructure, not per-section polish. Never add
+   `outline-none` without a `focus-visible:` replacement on the same element. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  /* WCAG 2.4.11 Focus Not Obscured. Set --spacing-header-offset to the sticky
+     header height in tokens.css and focused controls scroll clear of it.
+     Do this with scroll-margin, never with scripted scrolling. */
+  :where(a, button, input, select, textarea, summary, [tabindex]) {
+    scroll-margin-top: var(--spacing-header-offset);
+  }
+}
+
+/* MARK:- Skip link. Off screen until focused, then pinned top-left. */
+@utility skip-link {
+  position: absolute;
+  left: 0.5rem;
+  top: 0.5rem;
+  z-index: 100;
+  translate: 0 -200%;
+  padding: 0.5rem 1rem;
+  background: canvas;
+  color: canvastext;
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+
+  /* :focus, not :focus-visible. A skip link must appear for any focus,
+     including a programmatic one from assistive technology. */
+  &:focus {
+    translate: 0 0;
+  }
+}
+
 /* MARK:- Global motion guard. Baseline requires this on anything animated. */
 @media (prefers-reduced-motion: reduce) {
   *,

@@ -1,0 +1,39 @@
+name: Release Please
+
+# Keeps a release PR open against main. Merging it bumps the version in
+# package.json, writes CHANGELOG.md and tags the release.
+#
+# This needs Conventional Commits. A commit subject must start with a type:
+# feat:, fix:, perf:, a11y:, content:, chore:, docs:, build:, ci: or refactor:.
+# A commit without one is left out of the changelog and moves no version.
+# feat: bumps the minor. fix: bumps the patch. A `!` after the type, or a
+# BREAKING CHANGE: footer, bumps the major.
+#
+# Requires "Allow GitHub Actions to create and approve pull requests" in the
+# repository or organisation Actions settings. Without it the job fails with a
+# 403 on the pull-request call.
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: release-please
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    name: Release PR
+    runs-on: ubuntu-latest
+    steps:
+      - uses: googleapis/release-please-action@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json

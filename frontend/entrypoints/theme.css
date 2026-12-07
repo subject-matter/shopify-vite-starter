@@ -1,6 +1,22 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+
+/* Project tokens. Edit ../styles/tokens.css, not this file. */
+@import '../styles/tokens.css';
+
+/* Tailwind 4 auto-detects sources, but it starts from this file's folder.
+   Point it at the Liquid and JSON that carry the class names. */
+@source '../../layout/**/*.liquid';
+@source '../../sections/**/*.liquid';
+@source '../../snippets/**/*.liquid';
+@source '../../templates/**/*.{liquid,json}';
+@source '../../frontend/**/*.{js,ts}';
+
+/* MARK:- Tailwind 3 parity: the v3 container padding option is gone in v4.
+   The inset comes from --spacing-gutter in tokens.css. */
+@utility container {
+  width: 100%;
+  padding-inline: var(--spacing-gutter);
+}
 
 @layer base {
   html {
@@ -15,5 +31,17 @@
 
   details summary::-webkit-details-marker {
     @apply hidden;
+  }
+}
+
+/* MARK:- Global motion guard. Baseline requires this on anything animated. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

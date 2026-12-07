@@ -5,19 +5,23 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "shopify-dev": "shopify theme dev --theme-editor-sync --store=subject-matter-dev",
-    "vite-dev": "vite dev",
-    "build": "vite build",
-    "lint": "eslint ."
+    "build": "vite build && node scripts/clean-stale-assets.mjs",
+    "theme:dev": "shopify theme dev",
+    "theme:check": "shopify theme check --fail-level error"
   },
   "dependencies": {
     "swiper": "^11.1.7"
   },
   "devDependencies": {
-    "autoprefixer": "^10.4.19",
-    "postcss": "^8.4.38",
-    "tailwindcss": "^3.4.3",
+    "@shopify/cli": "^5.2.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "tailwindcss": "^4.3.5",
     "vite": "^5.2.11",
     "vite-plugin-shopify": "^3.0.1"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
   }
 }

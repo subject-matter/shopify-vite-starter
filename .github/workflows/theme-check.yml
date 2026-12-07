@@ -1,0 +1,36 @@
+name: Theme Check
+
+# The archived shopify/theme-check-action@v1 fails on every run, whatever the
+# theme contains: it runs `git fetch --depth=0` internally, and git 2.56
+# rejects a depth of 0. Theme Check now ships inside the Shopify CLI, so we
+# call it from the pinned devDependency instead.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: theme-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  theme-check:
+    name: Theme Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # Errors fail the job. Warnings print and do not. The starter still
+      # carries TailwindUI placeholder art, which warns on RemoteAsset; those
+      # warnings are the to-do list for replacing it.
+      - run: pnpm exec shopify theme check --fail-level error
